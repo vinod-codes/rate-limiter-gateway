@@ -1,0 +1,28 @@
+// rate-limiter-gateway — gateway.js
+//
+// A reverse proxy with a per-API-key token-bucket rate limiter, built on
+// the Node.js http module only (no npm dependencies).
+//
+// How the token bucket works:
+//   * Each API key gets its own bucket holding up to `capacity` tokens.
+//   * One token is added every `refillMs` milliseconds, up to the capacity.
+//   * Each request costs one token. No tokens left -> 429 + Retry-After.
+//   * Tokens are refilled lazily: on each request we work out how many
+//     refill intervals have passed since the bucket was last touched and
+//     add that many tokens. Nothing runs on a timer.
+//
+// Configuration (CLI flags win over environment variables):
+//   --port <n>        gateway listen port        (env GATEWAY_PORT, default 8080)
+//   --upstream <url>  upstream base URL          (env UPSTREAM_URL, default http://127.0.0.1:9000)
+//   --capacity <n>    tokens per bucket          (env RATE_LIMIT_CAPACITY, default 10)
+//   --refill-ms <n>   ms to add one token        (env RATE_LIMIT_REFILL_MS, default 6000)
+//                     Default = 10 requests, then 1 token every 6 s (10/min).
+//
+// The API key comes from the X-Api-Key header; requests without one use
+// the key "demo". Every response carries:
+//   X-RateLimit-Limit, X-RateLimit-Remaining, X-RateLimit-Reset
+// (Reset = seconds until the bucket is full again; 0 when it already is.)
+
+'use strict';
+
+const http = require('node:http');
