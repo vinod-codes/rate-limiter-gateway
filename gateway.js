@@ -161,3 +161,9 @@ function createGateway({ port = 8080, upstream = 'http://127.0.0.1:9000', capaci
         proxyRes.pipe(res);
       },
     );
+    proxyReq.on('error', () => {
+      res.writeHead(502, { ...headers, 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ error: 'Bad Gateway', message: 'Upstream is unreachable' }));
+    });
+    req.pipe(proxyReq);
+  });
