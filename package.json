@@ -6,3 +6,12 @@
   "directories": {
     "test": "test"
   },
+  "scripts": {
+    "start": "node gateway.js",
+    "test": "node --test test/gateway.test.js",
+    "loadtest": "node loadtest.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC"
+}
