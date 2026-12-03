@@ -26,3 +26,14 @@
 'use strict';
 
 const http = require('node:http');
+
+// ---------------------------------------------------------------------------
+// Token bucket
+// ---------------------------------------------------------------------------
+class TokenBucket {
+  constructor(capacity, refillMs) {
+    this.capacity = capacity;
+    this.refillMs = refillMs;
+    this.tokens = capacity; // a new bucket starts full
+    this.lastRefill = Date.now();
+  }
