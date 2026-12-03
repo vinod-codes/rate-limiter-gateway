@@ -145,3 +145,19 @@ function createGateway({ port = 8080, upstream = 'http://127.0.0.1:9000', capaci
       }));
       return;
     }
+
+    // Forward the request to the upstream and stream its response back,
+    // adding the rate-limit headers.
+    const proxyReq = http.request(
+      {
+        hostname: upstreamUrl.hostname,
+        port: upstreamUrl.port,
+        path: req.url,
+        method: req.method,
+        headers: { ...req.headers, host: upstreamUrl.host },
+      },
+      (proxyRes) => {
+        res.writeHead(proxyRes.statusCode, { ...proxyRes.headers, ...headers });
+        proxyRes.pipe(res);
+      },
+    );
