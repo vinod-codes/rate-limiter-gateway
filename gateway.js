@@ -135,3 +135,13 @@ function createGateway({ port = 8080, upstream = 'http://127.0.0.1:9000', capaci
       'X-RateLimit-Remaining': String(Math.max(0, Math.floor(bucket.tokens))),
       'X-RateLimit-Reset': String(bucket.secondsUntilFull(now)),
     };
+
+    if (!allowed) {
+      headers['Retry-After'] = String(bucket.secondsUntilNextToken(now));
+      res.writeHead(429, { ...headers, 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({
+        error: 'Too Many Requests',
+        message: `Rate limit exceeded for API key "${key}". Try again later.`,
+      }));
+      return;
+    }
