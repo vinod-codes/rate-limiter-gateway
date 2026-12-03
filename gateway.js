@@ -87,3 +87,10 @@ class RateLimiter {
     }
     return this.buckets.get(key);
   }
+
+  // Returns { allowed, bucket } for this key.
+  check(key) {
+    const bucket = this.bucketFor(key);
+    return { allowed: bucket.tryConsume(), bucket };
+  }
+}
