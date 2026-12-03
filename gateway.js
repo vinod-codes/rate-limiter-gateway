@@ -50,3 +50,11 @@ class TokenBucket {
       this.lastRefill += gained * this.refillMs;
     }
   }
+
+  // Try to spend one token. Returns true if the request may proceed.
+  tryConsume(now = Date.now()) {
+    this.refill(now);
+    if (this.tokens < 1) return false;
+    this.tokens -= 1;
+    return true;
+  }
