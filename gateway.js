@@ -64,3 +64,11 @@ class TokenBucket {
     if (this.tokens >= 1) return 0;
     return Math.max(1, Math.ceil((this.refillMs - (now - this.lastRefill)) / 1000));
   }
+
+  // Whole seconds until the bucket is completely full (0 when it is).
+  secondsUntilFull(now = Date.now()) {
+    this.refill(now);
+    if (this.tokens >= this.capacity) return 0;
+    return Math.ceil(((this.capacity - this.tokens) * this.refillMs) / 1000);
+  }
+}
