@@ -110,3 +110,12 @@ function parseArgs(argv) {
   }
   return opts;
 }
+
+function resolveConfig(cli = {}) {
+  return {
+    port: Number(cli.port || process.env.GATEWAY_PORT || 8080),
+    upstream: cli.upstream || process.env.UPSTREAM_URL || 'http://127.0.0.1:9000',
+    capacity: Number(cli.capacity || process.env.RATE_LIMIT_CAPACITY || 10),
+    refillMs: Number(cli.refillMs || process.env.RATE_LIMIT_REFILL_MS || 6000),
+  };
+}
