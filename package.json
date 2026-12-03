@@ -1,0 +1,8 @@
+{
+  "name": "rate-limiter-gateway",
+  "version": "1.0.0",
+  "description": "",
+  "main": "gateway.js",
+  "directories": {
+    "test": "test"
+  },
