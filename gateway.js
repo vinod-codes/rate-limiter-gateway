@@ -37,3 +37,16 @@ class TokenBucket {
     this.tokens = capacity; // a new bucket starts full
     this.lastRefill = Date.now();
   }
+
+  // Add every token whose refill interval has fully elapsed.
+  refill(now = Date.now()) {
+    const elapsed = now - this.lastRefill;
+    if (elapsed < this.refillMs) return;
+    const gained = Math.floor(elapsed / this.refillMs);
+    this.tokens = Math.min(this.capacity, this.tokens + gained);
+    if (this.tokens >= this.capacity) {
+      this.lastRefill = now; // full: no partially-earned token is owed
+    } else {
+      this.lastRefill += gained * this.refillMs;
+    }
+  }
