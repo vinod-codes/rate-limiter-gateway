@@ -94,3 +94,19 @@ class RateLimiter {
     return { allowed: bucket.tryConsume(), bucket };
   }
 }
+
+// ---------------------------------------------------------------------------
+// Gateway (reverse proxy)
+// ---------------------------------------------------------------------------
+function parseArgs(argv) {
+  const opts = {};
+  for (let i = 0; i < argv.length; i++) {
+    const arg = argv[i];
+    if (arg.startsWith('--')) {
+      const name = arg.slice(2).replace(/-([a-z])/g, (_, c) => c.toUpperCase());
+      opts[name] = argv[i + 1];
+      i++;
+    }
+  }
+  return opts;
+}
