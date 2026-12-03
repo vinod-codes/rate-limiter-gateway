@@ -58,3 +58,9 @@ class TokenBucket {
     this.tokens -= 1;
     return true;
   }
+
+  // Whole seconds until the next token arrives (0 if one is available).
+  secondsUntilNextToken(now = Date.now()) {
+    if (this.tokens >= 1) return 0;
+    return Math.max(1, Math.ceil((this.refillMs - (now - this.lastRefill)) / 1000));
+  }
