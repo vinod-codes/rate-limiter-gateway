@@ -72,3 +72,18 @@ class TokenBucket {
     return Math.ceil(((this.capacity - this.tokens) * this.refillMs) / 1000);
   }
 }
+
+// One bucket per API key, created on first use.
+class RateLimiter {
+  constructor(capacity, refillMs) {
+    this.capacity = capacity;
+    this.refillMs = refillMs;
+    this.buckets = new Map();
+  }
+
+  bucketFor(key) {
+    if (!this.buckets.has(key)) {
+      this.buckets.set(key, new TokenBucket(this.capacity, this.refillMs));
+    }
+    return this.buckets.get(key);
+  }
