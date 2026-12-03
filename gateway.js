@@ -119,3 +119,19 @@ function resolveConfig(cli = {}) {
     refillMs: Number(cli.refillMs || process.env.RATE_LIMIT_REFILL_MS || 6000),
   };
 }
+
+function createGateway({ port = 8080, upstream = 'http://127.0.0.1:9000', capacity = 10, refillMs = 6000 } = {}) {
+  const limiter = new RateLimiter(capacity, refillMs);
+  const upstreamUrl = new URL(upstream);
+
+  const server = http.createServer((req, res) => {
+    const key = req.headers['x-api-key'] || 'demo';
+    const now = Date.now();
+    const { allowed, bucket } = limiter.check(key);
+
+    // Rate-limit headers go on EVERY response, allowed or not.
+    const headers = {
+      'X-RateLimit-Limit': String(capacity),
+      'X-RateLimit-Remaining': String(Math.max(0, Math.floor(bucket.tokens))),
+      'X-RateLimit-Reset': String(bucket.secondsUntilFull(now)),
+    };
