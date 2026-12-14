@@ -167,3 +167,31 @@ function createGateway({ port = 8080, upstream = 'http://127.0.0.1:9000', capaci
     });
     req.pipe(proxyReq);
   });
+
+  function listen() {
+    return new Promise((resolve) => {
+      server.listen(port, () => resolve(server.address().port));
+    });
+  }
+
+  async function close() {
+    await new Promise((resolve) => server.close(resolve));
+  }
+
+  return { server, limiter, listen, close };
+}
+
+// Run standalone: `node gateway.js [--port 8080] [--upstream URL]
+//                                   [--capacity 10] [--refill-ms 6000]`
+// Pair it with the demo upstream: `node upstream.js` in another terminal.
+if (require.main === module) {
+  const config = resolveConfig(parseArgs(process.argv.slice(2)));
+  const gateway = createGateway(config);
+  gateway.listen().then((actualPort) => {
+    console.log(`rate-limiter-gateway listening on http://localhost:${actualPort}`);
+    console.log(`proxying to ${config.upstream}`);
+    console.log(`limit: ${config.capacity} requests, refill 1 token / ${config.refillMs} ms`);
+  });
+}
+
+module.exports = { createGateway, RateLimiter, TokenBucket, parseArgs, resolveConfig };
